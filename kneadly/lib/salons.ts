@@ -1,0 +1,167 @@
+import type { Salon, Service } from "./types";
+
+// Demo partner network around Lisbon. In production this lives in a database
+// and each salon signs up and connects its Google Business Profile.
+export const DEMO_CENTER = { lat: 38.7139, lng: -9.1394, label: "Lisbon (demo)" };
+
+const svc = (id: string, name: string, minutes: number, price: number): Service => ({ id, name, minutes, price });
+
+export const SALONS: Salon[] = [
+  {
+    slug: "unknot-studio",
+    name: "Unknot Studio",
+    tagline: "Deep tissue & sports massage for desk-bound backs",
+    address: "Rua da Rosa 112, Bairro Alto, Lisbon",
+    lat: 38.7131,
+    lng: -9.1449,
+    phone: "+351 210 000 101",
+    googleRating: 4.9,
+    googleCount: 612,
+    therapists: ["Marta", "João"],
+    services: [
+      svc("deep-60", "Deep tissue · 60 min", 60, 70),
+      svc("deep-90", "Deep tissue · 90 min", 90, 95),
+      svc("sports-60", "Sports recovery · 60 min", 60, 75),
+      svc("neck-30", "Neck & shoulders · 30 min", 30, 40),
+    ],
+    open: 10,
+    close: 21,
+    currency: "€",
+    busyness: 0.93,
+    reviews: [
+      { author: "Hannah K.", rating: 5, text: "Marta found knots I didn't know I had. Booked again for next week before I left.", when: "2 weeks ago", source: "google" },
+      { author: "Diogo P.", rating: 5, text: "Best deep tissue in Lisbon, no contest. Book early, they're always full.", when: "1 month ago", source: "google" },
+      { author: "Sam R.", rating: 4, text: "Fantastic massage, the room is a bit small. Worth it.", when: "1 month ago", source: "google" },
+    ],
+  },
+  {
+    slug: "sora-thai",
+    name: "Sora Thai Massage",
+    tagline: "Traditional Thai, oil & foot massage",
+    address: "Rua do Norte 48, Lisbon",
+    lat: 38.7118,
+    lng: -9.1431,
+    phone: "+351 210 000 102",
+    googleRating: 4.7,
+    googleCount: 1284,
+    therapists: ["Nok", "Ploy", "Mai"],
+    services: [
+      svc("thai-60", "Traditional Thai · 60 min", 60, 55),
+      svc("oil-60", "Thai oil · 60 min", 60, 60),
+      svc("oil-90", "Thai oil · 90 min", 90, 80),
+      svc("foot-30", "Foot reflexology · 30 min", 30, 30),
+    ],
+    open: 10,
+    close: 22,
+    currency: "€",
+    busyness: 0.45,
+    reviews: [
+      { author: "Lea M.", rating: 5, text: "Proper Thai massage, strong pressure, very clean. Nok is amazing.", when: "3 days ago", source: "google" },
+      { author: "Tomás V.", rating: 4, text: "Great value. Can get busy on weekends.", when: "3 weeks ago", source: "google" },
+      { author: "Priya S.", rating: 5, text: "Walked out feeling two inches taller.", when: "2 months ago", source: "google" },
+    ],
+  },
+  {
+    slug: "deep-tide",
+    name: "Deep Tide Bodywork",
+    tagline: "Myofascial release & recovery for runners",
+    address: "Av. 24 de Julho 60, Cais do Sodré, Lisbon",
+    lat: 38.7066,
+    lng: -9.1468,
+    phone: "+351 210 000 103",
+    googleRating: 4.8,
+    googleCount: 377,
+    therapists: ["Rita", "Bruno"],
+    services: [
+      svc("deep-60", "Deep tissue · 60 min", 60, 65),
+      svc("deep-90", "Myofascial · 90 min", 90, 90),
+      svc("sports-60", "Runner's recovery · 60 min", 60, 70),
+    ],
+    open: 9,
+    close: 20,
+    currency: "€",
+    busyness: 0.5,
+    reviews: [
+      { author: "Chris D.", rating: 5, text: "Bruno fixed my IT band before the marathon. Legend.", when: "1 week ago", source: "google" },
+      { author: "Inês A.", rating: 5, text: "Really knows anatomy, explains what he's doing.", when: "1 month ago", source: "google" },
+    ],
+  },
+  {
+    slug: "linden-room",
+    name: "Linden Massage Room",
+    tagline: "Calm Swedish & aromatherapy massage",
+    address: "Rua de São Bento 210, Lisbon",
+    lat: 38.7164,
+    lng: -9.1529,
+    phone: "+351 210 000 104",
+    googleRating: 4.6,
+    googleCount: 241,
+    therapists: ["Ana", "Clara"],
+    services: [
+      svc("swedish-60", "Swedish relax · 60 min", 60, 58),
+      svc("aroma-90", "Aromatherapy · 90 min", 90, 85),
+      svc("neck-30", "Neck & shoulders · 30 min", 30, 35),
+    ],
+    open: 11,
+    close: 21,
+    currency: "€",
+    busyness: 0.35,
+    reviews: [
+      { author: "Olivia B.", rating: 5, text: "So calming. Fell asleep halfway through, no regrets.", when: "5 days ago", source: "google" },
+      { author: "Rui F.", rating: 4, text: "Lovely space, a bit gentle if you want deep pressure.", when: "2 months ago", source: "google" },
+    ],
+  },
+  {
+    slug: "hanami-shiatsu",
+    name: "Hanami Shiatsu",
+    tagline: "Japanese shiatsu on futon, fully clothed",
+    address: "Rua dos Fanqueiros 15, Baixa, Lisbon",
+    lat: 38.7108,
+    lng: -9.1361,
+    phone: "+351 210 000 105",
+    googleRating: 4.9,
+    googleCount: 158,
+    therapists: ["Kenji"],
+    services: [
+      svc("shiatsu-60", "Shiatsu · 60 min", 60, 65),
+      svc("shiatsu-90", "Shiatsu · 90 min", 90, 90),
+    ],
+    open: 10,
+    close: 19,
+    currency: "€",
+    busyness: 0.55,
+    reviews: [
+      { author: "Marco L.", rating: 5, text: "Kenji is a master. Totally different from oil massage, highly recommend.", when: "2 weeks ago", source: "google" },
+    ],
+  },
+  {
+    slug: "oro-spa",
+    name: "Oro Spa & Stretch",
+    tagline: "Hot stone, couples & assisted stretching",
+    address: "Av. da Liberdade 180, Lisbon",
+    lat: 38.7203,
+    lng: -9.1452,
+    phone: "+351 210 000 106",
+    googleRating: 4.5,
+    googleCount: 903,
+    therapists: ["Sofia", "Lucas", "Beatriz", "Nuno"],
+    services: [
+      svc("stone-60", "Hot stone · 60 min", 60, 80),
+      svc("swedish-60", "Swedish relax · 60 min", 60, 65),
+      svc("deep-60", "Deep tissue · 60 min", 60, 75),
+      svc("couples-60", "Couples · 60 min", 60, 150),
+    ],
+    open: 9,
+    close: 22,
+    currency: "€",
+    busyness: 0.3,
+    reviews: [
+      { author: "Emma T.", rating: 5, text: "Hot stones were divine. Easy online booking.", when: "1 week ago", source: "google" },
+      { author: "Pedro N.", rating: 4, text: "Pricey but really nice. Lucas does great deep tissue.", when: "1 month ago", source: "google" },
+    ],
+  },
+];
+
+export function getSalon(slug: string) {
+  return SALONS.find((s) => s.slug === slug);
+}
