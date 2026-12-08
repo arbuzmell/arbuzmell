@@ -1,8 +1,8 @@
-import { generate, hasGemini, textOf, type Content } from "./gemini";
+import { agentTurn } from "./callAgent";
 
 /**
  * Premium: an AI agent that phones a salon (any salon, not only partners) and books for you.
- * Real mode: Twilio Programmable Voice + speech <Gather> loop, Gemini decides what to say.
+ * Real mode: Twilio Programmable Voice + speech <Gather> loop, Claude decides what to say (lib/callAgent.ts).
  * Demo mode: a scripted call so the flow can be shown without a phone number.
  */
 export type CallRequest = {
@@ -34,7 +34,7 @@ const g = globalThis as unknown as { __kneadlyCalls?: Map<string, Call> };
 const calls: Map<string, Call> = (g.__kneadlyCalls ??= new Map());
 
 const twilioReady = () =>
-  !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER && process.env.PUBLIC_BASE_URL) && hasGemini();
+  !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER && process.env.PUBLIC_BASE_URL && process.env.ANTHROPIC_API_KEY);
 
 export async function startCall(req: CallRequest): Promise<Call> {
   const id = Math.random().toString(36).slice(2, 12);
@@ -101,37 +101,23 @@ function demoScript(r: CallRequest): Line[] {
 }
 
 // ---- real call turn handling (called from the Twilio webhook) ----
-
-function systemFor(r: CallRequest) {
-  return `You are Kneadly, an AI assistant on a live phone call with the reception of "${r.placeName}", a massage salon.
-Goal: book "${r.service}" on ${r.date} at ${r.time} for ${r.customerName}. Any time within ±${r.flexMinutes} minutes is acceptable; otherwise politely decline.
-Rules: in your first sentence say you are an AI assistant calling on behalf of a client. Speak ${r.language}. Short sentences, one question at a time, natural and polite.
-Never invent personal data beyond the client's name. If asked for a phone number, say the client will confirm by message.
-Reply ONLY as JSON: {"say": string, "done": boolean, "outcome": "booked" | "declined" | "continue", "summary": string}.
-Set done=true after you confirmed the final details and said goodbye, or if booking is impossible.`;
-}
-
 export async function nextTurn(id: string, heard?: string): Promise<{ say: string; done: boolean } | undefined> {
   const call = calls.get(id);
   if (!call) return undefined;
   call.status = "in-progress";
   if (heard) call.transcript.push({ who: "salon", text: heard });
-
-  const contents: Content[] = call.transcript.map((l) => ({
-    role: l.who === "agent" ? "model" : "user",
-    parts: [{ text: l.who === "agent" ? JSON.stringify({ say: l.text }) : l.text }],
-  }));
-  if (!contents.length) contents.push({ role: "user", parts: [{ text: "(The receptionist picked up and is silent. Start the conversation.)" }] });
-
+  const r = call.req;
   try {
-    const out = await generate({ system: systemFor(call.req), contents, json: true, temperature: 0.4 });
-    const parsed = JSON.parse(textOf(out)) as { say: string; done: boolean; outcome: string; summary?: string };
-    call.transcript.push({ who: "agent", text: parsed.say });
-    if (parsed.done) {
-      call.status = parsed.outcome === "booked" ? "booked" : "declined";
-      call.outcome = parsed.summary;
+    const turn = await agentTurn(
+      { placeName: r.placeName, service: r.service, date: r.date, time: r.time, flexMinutes: r.flexMinutes, customerName: r.customerName, language: r.language },
+      call.transcript,
+    );
+    call.transcript.push({ who: "agent", text: turn.say });
+    if (turn.done) {
+      call.status = turn.outcome === "booked" ? "booked" : "declined";
+      call.outcome = turn.summary;
     }
-    return { say: parsed.say, done: parsed.done };
+    return { say: turn.say, done: turn.done };
   } catch {
     call.status = "failed";
     call.outcome = "The agent hit an error and hung up politely.";

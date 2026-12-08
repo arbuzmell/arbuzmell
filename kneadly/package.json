@@ -2,14 +2,17 @@
   "name": "kneadly",
   "version": "0.1.0",
   "private": true,
-  "description": "Kneadly — Calendly for massage, booked straight from Google Maps, with an AI concierge.",
+  "description": "Kneadly \u2014 Calendly for massage, booked straight from Google Maps, with an AI concierge.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "call": "tsx voice/call.mts",
+    "find": "tsx voice/find.mts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -17,6 +20,7 @@
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
